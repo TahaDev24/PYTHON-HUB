@@ -16,6 +16,21 @@ def test_catalog_json_command(capsys) -> None:
     assert '"documentation"' in output
 
 
+def test_catalog_search_json_command(capsys) -> None:
+    exit_code = main(["catalog", "search", "deep learning", "--json"])
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert '"artificial-intelligence"' in output
+    assert '"code-quality"' not in output
+
+
+def test_catalog_search_empty_result(capsys) -> None:
+    exit_code = main(["catalog", "search", "no-such-domain"])
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert "No catalog categories matched" in output
+
+
 def test_locales_command(capsys) -> None:
     exit_code = main(["locales"])
     output = capsys.readouterr().out

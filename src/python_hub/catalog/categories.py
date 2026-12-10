@@ -33,3 +33,22 @@ def get_category(category_id: str) -> Category | None:
     """Find a category by its stable identifier."""
     normalized = category_id.strip().lower()
     return next((item for item in _CATEGORIES if item.id == normalized), None)
+
+
+def search_categories(query: str) -> tuple[Category, ...]:
+    """Search category identifiers, names, and descriptions.
+
+    Every whitespace-separated query term must occur in the combined searchable
+    text. Matching is case-insensitive and results retain catalog order.
+    An empty or whitespace-only query returns every category.
+    """
+    terms = query.casefold().split()
+    if not terms:
+        return get_categories()
+
+    matches: list[Category] = []
+    for item in _CATEGORIES:
+        searchable = f"{item.id} {item.name} {item.description}".casefold()
+        if all(term in searchable for term in terms):
+            matches.append(item)
+    return tuple(matches)

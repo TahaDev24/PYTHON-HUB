@@ -9,7 +9,7 @@ import sys
 from collections.abc import Sequence
 
 from python_hub import __version__
-from python_hub.catalog.categories import get_categories
+from python_hub.catalog.categories import get_categories, search_categories
 from python_hub.core.config import AppConfig
 from python_hub.core.errors import PythonHubError
 from python_hub.core.paths import get_data_dir
@@ -30,10 +30,15 @@ def build_parser() -> argparse.ArgumentParser:
     catalog = commands.add_parser("catalog", help="Explore the Python ecosystem catalog.")
     catalog_commands = catalog.add_subparsers(dest="catalog_command")
     list_command = catalog_commands.add_parser("list", help="List ecosystem categories.")
-    list_command.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
+    list_command.add_argument("--json", action="store_true", help="Print machine-readable JSON")
+    search_command = catalog_commands.add_parser(
+        "search", help="Search category names, identifiers, and descriptions."
+    )
+    search_command.add_argument("query", help="Words to search for in the catalog.")
+    search_command.add_argument("--json", action="store_true", help="Print machine-readable JSON")
 
     locale = commands.add_parser("locales", help="List supported interface languages.")
-    locale.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
+    locale.add_argument("--json", action="store_true", help="Print machine-readable JSON")
 
     commands.add_parser("serve", help="Start the optional local HTTP API.")
     return parser
@@ -67,6 +72,27 @@ def _run_catalog(as_json: bool) -> int:
         print(f"  {item.id:<22} {item.name} — {item.description}")
     print()
     print("Note: categories describe the ecosystem; integrations are not implied to be complete.")
+    return 0
+
+
+def _run_catalog_search(query: str, as_json: bool) -> int:
+    """Search the catalog and print matching categories."""
+    categories = search_categories(query)
+    if as_json:
+        payload = [
+            {"id": item.id, "name": item.name, "description": item.description}
+            for item in categories
+        ]
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    if not categories:
+        print(f"No catalog categories matched {query!r}.")
+        return 0
+
+    print(f"Matching Python ecosystem domains ({len(categories)})")
+    for item in categories:
+        print(f"  {item.id:<22} {item.name} — {item.description}")
     return 0
 
 
@@ -106,6 +132,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _run_doctor()
         if args.command == "catalog" and args.catalog_command == "list":
             return _run_catalog(args.json)
+        if args.command == "catalog" and args.catalog_command == "search":
+            return _run_catalog_search(args.query, args.json)
         if args.command == "locales":
             return _run_locales(args.json)
         if args.command == "serve":

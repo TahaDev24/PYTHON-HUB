@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict
 
 from python_hub import __version__
-from python_hub.catalog.categories import get_categories
+from python_hub.catalog.categories import get_categories, search_categories
 
 
 def create_app():
@@ -32,8 +32,10 @@ def create_app():
         return {"status": "ok", "version": __version__}
 
     @application.get("/api/v1/catalog/categories", tags=["catalog"])
-    def categories() -> dict[str, object]:
-        return {"items": [asdict(item) for item in get_categories()]}
+    def categories(q: str = "") -> dict[str, object]:
+        """List categories, or filter them with a case-insensitive search query."""
+        items = search_categories(q) if q.strip() else get_categories()
+        return {"items": [asdict(item) for item in items], "count": len(items)}
 
     return application
 

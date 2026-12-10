@@ -1,4 +1,4 @@
-from python_hub.catalog.categories import get_categories, get_category
+from python_hub.catalog.categories import get_categories, get_category, search_categories
 
 
 def test_category_ids_are_unique_and_stable() -> None:
@@ -19,3 +19,20 @@ def test_category_lookup_normalizes_input() -> None:
 
 def test_unknown_category_returns_none() -> None:
     assert get_category("not-a-real-category") is None
+
+
+def test_search_matches_identifier_name_and_description() -> None:
+    assert [item.id for item in search_categories("CODE QUALITY")] == ["code-quality"]
+    assert [item.id for item in search_categories("right-to-left")] == []
+    assert [item.id for item in search_categories("deep learning")] == [
+        "artificial-intelligence"
+    ]
+
+
+def test_search_requires_all_terms_and_preserves_catalog_order() -> None:
+    results = search_categories("python tools")
+    assert results == ()
+
+
+def test_empty_search_returns_entire_catalog() -> None:
+    assert search_categories("   ") == get_categories()
