@@ -36,6 +36,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     search_command.add_argument("query", help="Words to search for in the catalog.")
     search_command.add_argument("--json", action="store_true", help="Print machine-readable JSON")
+    show_command = catalog_commands.add_parser("show", help="Show one category by its stable identifier.")
+    show_command.add_argument("category_id", help="Stable category identifier, e.g. code-quality")
+    show_command.add_argument("--json", action="store_true", help="Print machine-readable JSON")
 
     locale = commands.add_parser("locales", help="List supported interface languages.")
     locale.add_argument("--json", action="store_true", help="Print machine-readable JSON")
@@ -72,6 +75,21 @@ def _run_catalog(as_json: bool) -> int:
         print(f"  {item.id:<22} {item.name} — {item.description}")
     print()
     print("Note: categories describe the ecosystem; integrations are not implied to be complete.")
+    return 0
+
+
+def _run_catalog_show(category_id: str, as_json: bool) -> int:
+    """Display one category by its stable identifier."""
+    category = get_category(category_id)
+    if category is None:
+        print(f"Unknown catalog category: {category_id!r}.", file=sys.stderr)
+        return 2
+    payload = {"id": category.id, "name": category.name, "description": category.description}
+    if as_json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print(f"{category.name} ({category.id})")
+        print(category.description)
     return 0
 
 
@@ -134,6 +152,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _run_catalog(args.json)
         if args.command == "catalog" and args.catalog_command == "search":
             return _run_catalog_search(args.query, args.json)
+        if args.command == "catalog" and args.catalog_command == "show":
+            return _run_catalog_show(args.category_id, args.json)
         if args.command == "locales":
             return _run_locales(args.json)
         if args.command == "serve":

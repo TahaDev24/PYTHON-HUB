@@ -44,3 +44,18 @@ def test_help_is_returned_without_a_command(capsys) -> None:
     output = capsys.readouterr().out
     assert exit_code == 0
     assert "usage:" in output
+
+
+def test_catalog_show_returns_category_details(capsys) -> None:
+    exit_code = main(["catalog", "show", "code-quality", "--json"])
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert '"id": "code-quality"' in output
+    assert "maintainability" in output
+
+
+def test_catalog_show_unknown_category_returns_error(capsys) -> None:
+    exit_code = main(["catalog", "show", "not-real"])
+    captured = capsys.readouterr()
+    assert exit_code == 2
+    assert "Unknown catalog category" in captured.err

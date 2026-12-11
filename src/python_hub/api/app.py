@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict
 
 from python_hub import __version__
-from python_hub.catalog.categories import get_categories, search_categories
+from python_hub.catalog.categories import get_categories, get_category, search_categories
 
 
 def create_app():
@@ -15,7 +15,7 @@ def create_app():
     this module.
     """
     try:
-        from fastapi import FastAPI
+        from fastapi import FastAPI, HTTPException
     except ImportError as exc:
         raise RuntimeError(
             "FastAPI is optional. Install PYTHON HUB with the 'api' extra."
@@ -36,6 +36,14 @@ def create_app():
         """List categories, or filter them with a case-insensitive search query."""
         items = search_categories(q) if q.strip() else get_categories()
         return {"items": [asdict(item) for item in items], "count": len(items)}
+
+    @application.get("/api/v1/catalog/categories/{category_id}", tags=["catalog"])
+    def category_detail(category_id: str) -> dict[str, str]:
+        """Return one category by its stable identifier."""
+        item = get_category(category_id)
+        if item is None:
+            raise HTTPException(status_code=404, detail="Catalog category not found")
+        return asdict(item)
 
     return application
 
