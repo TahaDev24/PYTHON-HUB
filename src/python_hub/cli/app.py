@@ -34,7 +34,7 @@ def build_parser() -> argparse.ArgumentParser:
     search_command = catalog_commands.add_parser(
         "search", help="Search category names, identifiers, and descriptions."
     )
-    search_command.add_argument("query", help="Words to search for in the catalog.")
+    search_command.add_argument(\n        "query", help="Words to search for in the catalog."\n    )
     search_command.add_argument(\n        "--json", action="store_true", help="Print machine-readable JSON"\n    )
     show_command = catalog_commands.add_parser(\n        "show", help="Show one category by its stable identifier."\n    )
     show_command.add_argument(\n        "category_id", help="Stable category identifier, e.g. code-quality"\n    )
