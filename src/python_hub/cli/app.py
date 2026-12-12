@@ -9,7 +9,7 @@ import sys
 from collections.abc import Sequence
 
 from python_hub import __version__
-from python_hub.catalog.categories import get_categories, search_categories
+from python_hub.catalog.categories import get_categories, get_category, search_categories
 from python_hub.core.config import AppConfig
 from python_hub.core.errors import PythonHubError
 from python_hub.core.paths import get_data_dir
@@ -35,10 +35,10 @@ def build_parser() -> argparse.ArgumentParser:
         "search", help="Search category names, identifiers, and descriptions."
     )
     search_command.add_argument("query", help="Words to search for in the catalog.")
-    search_command.add_argument("--json", action="store_true", help="Print machine-readable JSON")
-    show_command = catalog_commands.add_parser("show", help="Show one category by its stable identifier.")
-    show_command.add_argument("category_id", help="Stable category identifier, e.g. code-quality")
-    show_command.add_argument("--json", action="store_true", help="Print machine-readable JSON")
+    search_command.add_argument(\n        "--json", action="store_true", help="Print machine-readable JSON"\n    )
+    show_command = catalog_commands.add_parser(\n        "show", help="Show one category by its stable identifier."\n    )
+    show_command.add_argument(\n        "category_id", help="Stable category identifier, e.g. code-quality"\n    )
+    show_command.add_argument(\n        "--json", action="store_true", help="Print machine-readable JSON"\n    )
 
     locale = commands.add_parser("locales", help="List supported interface languages.")
     locale.add_argument("--json", action="store_true", help="Print machine-readable JSON")
