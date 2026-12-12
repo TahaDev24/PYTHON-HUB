@@ -33,13 +33,36 @@ class ToolRegistry:
         except KeyError as exc:
             raise ToolNotFoundError(f"tool '{tool_id}' is not registered") from exc
 
-    def list(self) -> tuple[Tool, ...]:
-        """Return registered tools in registration order."""
-        return tuple(self._tools.values())
+    def has(self, tool_id: str) -> bool:
+        """Return whether a tool identifier is registered."""
+        return tool_id in self._tools
+
+    def list(
+        self,
+        *,
+        category_id: str | None = None,
+        permission: str | None = None,
+    ) -> tuple[Tool, ...]:
+        """List tools in registration order, optionally applying metadata filters."""
+        tools = self._tools.values()
+        if category_id is not None:
+            tools = (tool for tool in tools if tool.metadata.category_id == category_id)
+        if permission is not None:
+            tools = (
+                tool for tool in tools if permission in tool.metadata.permissions
+            )
+        return tuple(tools)
 
     def ids(self) -> tuple[str, ...]:
         """Return registered tool identifiers."""
         return tuple(self._tools)
+
+    def unregister(self, tool_id: str) -> Tool:
+        """Remove and return a registered tool."""
+        try:
+            return self._tools.pop(tool_id)
+        except KeyError as exc:
+            raise ToolNotFoundError(f"tool '{tool_id}' is not registered") from exc
 
     def register_many(self, tools: Iterable[Tool]) -> None:
         """Register multiple tools atomically."""
